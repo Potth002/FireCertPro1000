@@ -55,6 +55,8 @@ body.sm #signoff [data-for=accept]{display:none!important}
 .sheet{width:210mm;min-height:295mm;display:flex;flex-direction:column;padding:14mm 16mm;font-size:10pt;line-height:1.3;border:0;border-radius:0;box-sizing:border-box}
 .sheet .bd{flex:1}.sheet h3{font-size:12pt;margin-top:6px}.sheet p{margin:8px 0}.sheet li{margin:3px 0}.sheet .two{gap:8px 14px;margin:10px 0}.sheet img.sg{max-height:40px}
 .sheet img.hd{margin:-14mm -16mm 8px;width:calc(100% + 32mm)!important}
+.cert ul.tk{list-style:none;margin-left:0;padding:0}.cert ul.tk li{display:flex;gap:8px;margin:4px 0}.cert .tkm{flex:none;font-weight:700}
+.pg{height:296.8mm;min-height:0!important;overflow:hidden}.pg .bd{flex:1;min-height:0;overflow:hidden}.pg .pn{min-height:14px;text-align:right;font-size:8pt;color:#555;margin-top:4px}
 @media print{html,body{background:#fff;margin:0;padding:0;height:auto;min-height:0}:root{padding:0}.noprint{display:none!important}main{padding:0;margin:0;max-width:none}.cert{display:flex;flex-direction:column;min-height:295mm;border:0;border-radius:0;padding:14mm 16mm;font-size:10pt;line-height:1.3}.cert .bd{flex:1}.cert h3{font-size:12pt;margin-top:6px}.cert p{margin:8px 0}.cert li{margin:3px 0}.cert .two{gap:8px 14px;margin:10px 0}.cert li,.cert .two{break-inside:avoid}.cert img.sg{max-height:40px}.cert img.hd{margin:-14mm -16mm 8px;width:calc(100% + 32mm)!important}}
 @media (max-width:480px){.row,.types{grid-template-columns:1fr}}
 </style>
@@ -125,7 +127,7 @@ body.sm #signoff [data-for=accept]{display:none!important}
 <label>Footer image (accreditations)</label><div id="ftprev"></div><input type="file" id="ftfile" accept="image/*"><div class="row"><button type="button" id="ftrm">Remove</button><button type="button" id="ftrs">Reset to default</button></div>
 <div class="hint" style="margin-top:6px">Wide banners fill the top of the page. A square logo is centred and kept small. Saved on this device.</div></div>
 <p class="hint">Wording follows your company’s own templates; acceptance and modification are draft wording until you supply templates.</p>
-<p class="hint">FireCert Pro 1000 · version 15 Dec 2026 (flat layout)</p>
+<p class="hint">FireCert Pro 1000 · version 16 Dec 2026 (pages + ticks)</p>
 </div>
 <div id="cert" class="cert"></div>
 </main>
@@ -190,6 +192,7 @@ const fmt=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
 const para=v=>esc(v).replace(/\n/g,'<br>');
 const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
 const ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+const tul=a=>a.length?'<ul class="tk">'+a.map(x=>'<li><span class="tkm">\u2714</span><span>'+esc(x)+'</span></li>').join('')+'</ul>':'';
 const none=v=>{const l=lines(v);return l.length?ul(l):'<p>None.</p>'};
 const V=id=>$(id).value.trim();
 function vis(){const t=ty();document.querySelectorAll('[data-for]').forEach(e=>e.style.display=e.dataset.for.split(' ').includes(t)?'':'none');[1,2].forEach(n=>$('sig'+n).fit&&$('sig'+n).fit())}
@@ -212,13 +215,13 @@ function render(){
   h+='<p><strong>Certificate of commissioning for the fire detection and alarm system at:</strong></p>'+addr+
   '<p>I/we being the competent person(s) responsible (as indicated by my/our signatures below) for the commissioning of the fire detection and fire alarm system, particulars of which are set out below, CERTIFY that the said work for which I/we have been responsible complies to the best of my/our knowledge and belief with the recommendations of BS 5839-1:2025, Clause 37, except for the variations, if any, stated in this certificate.</p>'+sign+liab+
   '<p>Extent of system covered by this certificate: '+ext+'</p><p>Variations from the recommendations of BS 5839-1:2025, Clause 37 (see BS 5839-1:2025, Clause 6):</p>'+none(V('vars'))+
-  ul(ticked('ckcommission',CK.commission).map(x=>x.replace('the person named above',V('specby')||'the person named above')))+
+  tul(ticked('ckcommission',CK.commission).map(x=>x.replace('the person named above',V('specby')||'the person named above')))+
   '<p>The following work should be completed before the system becomes operational:<br>'+(para(V('before'))||'None.')+'</p><p>The following potential causes of false alarm should be considered at the time of the next service visit:<br>'+(para(V('falseal'))||'None identified.')+'</p>';
  }else if(t==='ce'){
   h+='<p><strong>Certificate of commissioning for the following ancillary systems and equipment (ASE) interfaced to the fire detection and fire alarm system at:</strong></p>'+addr+
-  ul(ticked('ckase',CK.ase).concat(lines(V('aseextra'))))+
+  tul(ticked('ckase',CK.ase).concat(lines(V('aseextra'))))+
   '<p>I/we being the competent person(s) responsible (as indicated by my/our signatures below) for the commissioning of the above ASE, CERTIFY that the equipment/system has been commissioned and interfaced to the fire detection and fire alarm system above in accordance with the design requirements, except for the variations, if any, stated in this certificate.</p>'+
-  '<p>Variations from the recommendations of BS 7273-6:2019 [see BS 7273-6:2019, Clause 7c)]:</p>'+none(V('vars'))+ul(ticked('ckce',CK.ce))+
+  '<p>Variations from the recommendations of BS 7273-6:2019 [see BS 7273-6:2019, Clause 7c)]:</p>'+none(V('vars'))+tul(ticked('ckce',CK.ce))+
   '<p>The following work should be completed before/after the system becomes operational:<br>'+(para(V('before'))||'None.')+'</p>'+sign+
   '<p>The extent of liability of the signatory is limited to the ASE interfaced to the fire detection and fire alarm system.</p><p><strong>Maintenance</strong><br>It is strongly recommended that, after completion, the ASE is maintained in accordance with the manufacturer’s recommendations.</p><p><strong>User responsibilities</strong><br>The user should appoint a responsible person to supervise routine testing of the ASE in accordance with BS 7273-6:2019, 20.2, and to supervise all matters pertaining to the associated fire detection and fire alarm system.</p>';
  }else{
@@ -281,9 +284,35 @@ list();
 const fname=ext=>(V('prefix')+V('job')+' '+TY[ty()][0]).replace(/[\\/:*?"<>|]+/g,'-').trim()+'.'+ext;
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
 const dm=t=>$('dlmsg').textContent=t;
-async function makePdf(){const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0';
- const el=$('cert').cloneNode(true);el.removeAttribute('id');el.classList.add('sheet');host.appendChild(el);document.body.appendChild(host);
- try{return await html2pdf().set({margin:0,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el).outputPdf('blob')}finally{host.remove()}}
+async function makePdf(){
+ const src=$('cert'),no=V('prefix')+V('job'),hd=src.querySelector('img.hd'),ft=src.querySelector('img.ft');
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;background:#fff';document.body.appendChild(host);
+ const wrap=document.createElement('div');wrap.style.cssText='width:210mm;background:#fff';host.appendChild(wrap);
+ try{
+  const items=[],add=n=>{if(n.nodeName==='UL')[...n.children].forEach(li=>items.push({li,cls:n.className}));else items.push({el:n})};
+  [...src.children].forEach(n=>{if(n.nodeName==='IMG')return;if(n.classList.contains('bd'))[...n.children].forEach(add);else add(n)});
+  const pages=[];
+  const clone=im=>{const c=im.cloneNode(true);c.style.aspectRatio=im.naturalWidth+' / '+im.naturalHeight;return c};
+  const mk=async k=>{const pg=document.createElement('div');pg.className='cert sheet pg';
+   if(hd)pg.appendChild(clone(hd));
+   const bd=document.createElement('div');bd.className='bd';
+   if(k>0){const c=document.createElement('p');c.style.cssText='margin:0 0 6px;font-weight:700';c.textContent='Cert No. '+no+' (continued)';bd.appendChild(c)}
+   pg.appendChild(bd);const pn=document.createElement('div');pn.className='pn';pg.appendChild(pn);
+   if(ft)pg.appendChild(clone(ft));wrap.appendChild(pg);pages.push(pg);
+   await Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));return bd};
+  const put=(bd,it)=>{let ulEl=null,node;
+   if(it.li){const last=bd.lastElementChild;ulEl=last&&last.nodeName==='UL'&&last.className===it.cls?last:null;
+    if(!ulEl){ulEl=document.createElement('ul');ulEl.className=it.cls;bd.appendChild(ulEl)}
+    node=it.li.cloneNode(true);ulEl.appendChild(node)}
+   else{node=it.el.cloneNode(true);bd.appendChild(node)}
+   return{node,ulEl}};
+  let bd=await mk(0),cnt=0;
+  for(const it of items){
+   const r=put(bd,it);cnt++;
+   if(cnt>1&&bd.scrollHeight>bd.clientHeight+1){r.node.remove();if(r.ulEl&&!r.ulEl.children.length)r.ulEl.remove();bd=await mk(pages.length);put(bd,it);cnt=1}}
+  if(pages.length>1)pages.forEach((p,i)=>{p.querySelector('.pn').textContent='Page '+(i+1)+' of '+pages.length});
+  return await html2pdf().set({margin:0,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap).outputPdf('blob');
+ }finally{host.remove()}}
 $('dlpdf').onclick=async()=>{if(!V('job')){dm('Enter a job number first.');return}dm('Building PDF…');
  try{saveBlob(await makePdf(),fname('pdf'));dm('PDF downloaded.')}catch(e){dm('Could not build the PDF here. Try the Word download or your browser’s print option.')}};
 const b64=u=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
@@ -300,6 +329,7 @@ async function buildDoc(){
    if(n.nodeType===3){const t=n.textContent.replace(/\s+/g,' ');if(t){out.push(tr(t,{bold:!!bold,break:br?1:0}));br=false}}
    else if(n.nodeName==='BR'){br=true}
    else if(n.nodeName==='IMG'){out.push(pic(n,Math.round(40*n.naturalWidth/n.naturalHeight),40))}
+   else if(n.classList&&n.classList.contains('tkm')){}
    else{runs(n,bold||n.nodeName==='STRONG').forEach(r=>out.push(r))}});
   return out}
  const flat=[];[...cert.children].forEach(n=>{if(n.classList.contains('bd'))[...n.children].forEach(c=>flat.push(c));else if(!/^IMG$/.test(n.nodeName))flat.push(n)});
@@ -308,7 +338,7 @@ async function buildDoc(){
   if(n.nodeName==='H3')body.push(new D.Paragraph({children:[tr(n.textContent,{bold:true,underline:{},size:24})],spacing:{before:120,after:60}}));
   else if(n.classList.contains('no'))body.push(new D.Paragraph({children:[tr(n.textContent,{bold:true,underline:{}})],spacing:{after:120}}));
   else if(n.nodeName==='P')body.push(new D.Paragraph({children:runs(n),spacing:{after:200}}));
-  else if(n.nodeName==='UL'){const L=[...n.querySelectorAll('li')];L.forEach((li,i)=>body.push(new D.Paragraph({children:runs(li),bullet:{level:0},spacing:{after:i===L.length-1?260:100}})))}
+  else if(n.nodeName==='UL'){const L=[...n.querySelectorAll('li')];L.forEach((li,i)=>body.push(new D.Paragraph(n.classList.contains('tk')?{children:[new D.TextRun({text:'\u2714',font:'Segoe UI Symbol',size:SZ}),new D.TextRun({text:'\t',size:SZ}),...runs(li)],indent:{left:400,hanging:400},tabStops:[{type:D.TabStopType.LEFT,position:400}],spacing:{after:i===L.length-1?260:100}}:{children:runs(li),bullet:{level:0},spacing:{after:i===L.length-1?260:100}})))}
   else if(n.classList.contains('two')){const c=[...n.children];for(let i=0;i<c.length;i+=2){body.push(new D.Paragraph({children:[...runs(c[i]),tr('\t'),...(c[i+1]?runs(c[i+1]):[])],tabStops:[{type:D.TabStopType.LEFT,position:5200}],spacing:{after:160}}))}}
  });
  const doc=new D.Document({styles:{default:{document:{run:{font:FONT,size:SZ}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:2400,bottom:1900,left:1000,right:1000,header:300,footer:300}}},
