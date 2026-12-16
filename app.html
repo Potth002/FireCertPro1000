@@ -77,6 +77,12 @@ body.sm #signoff [data-for=accept]{display:none!important}
 <label><input type="radio" name="ctype" value="install" checked> Installation (BS 5839-1)</label>
 <label><input type="radio" name="ctype" value="commission"> Commissioning (BS 5839-1)</label>
 <label><input type="radio" name="ctype" value="ce"> Ancillary systems / C&amp;E (BS 7273-6)</label>
+<label><input type="radio" name="ctype" value="vainst"> VA installation (BS 5839-8)</label>
+<label><input type="radio" name="ctype" value="vacomm"> VA commissioning (BS 5839-8)</label>
+<label><input type="radio" name="ctype" value="vades"> VA design (BS 5839-8)</label>
+<label><input type="radio" name="ctype" value="evinst"> EVC installation (BS 5839-9)</label>
+<label><input type="radio" name="ctype" value="evcomm"> EVC commissioning (BS 5839-9)</label>
+<label><input type="radio" name="ctype" value="evdes"> EVC design (BS 5839-9)</label>
 <label><input type="radio" name="ctype" value="accept"> Acceptance (draft wording)</label>
 <label><input type="radio" name="ctype" value="modify"> Modification (draft wording)</label>
 </div></div>
@@ -90,18 +96,19 @@ body.sm #signoff [data-for=accept]{display:none!important}
 </div>
 
 <div class="card"><h2>Work covered</h2>
-<div data-for="install commission accept modify">
+<div data-for="install commission accept modify vainst vacomm vades evinst evcomm evdes">
 <label>Drawing reference(s)</label><input type="text" id="dwg" placeholder="e.g. P68693-3C Level 22, P68693-2D Level 23">
 <label>Extent of work / system covered</label><textarea id="extent"></textarea></div>
-<div data-for="install"><label>Specification the system was installed against</label><textarea id="spec"></textarea>
+<div data-for="install vainst evinst"><label>Specification the system was installed against</label><textarea id="spec"></textarea>
 <label>Test results recorded and provided to</label><input type="text" id="testto"></div>
-<div data-for="commission"><label>Specification prepared by</label><input type="text" id="specby"></div>
+<div data-for="commission vacomm evcomm"><label>Specification prepared by</label><input type="text" id="specby"></div>
 <div data-for="ce"><label>Ancillary systems commissioned (tick)</label><div class="ck" id="ckase"></div>
 <label>Other ancillary systems / notes (one per line)</label><textarea id="aseextra"></textarea></div>
+<div data-for="vades evdes"><label>Verification to be carried out on completion</label><select id="verif"><option>Yes</option><option>No</option><option selected>To be decided by the purchaser or user</option></select></div>
 <label>Variations (one per line; leave empty for “None”)</label><textarea id="vars"></textarea>
 <select id="vsel" style="margin-top:6px"></select><button type="button" id="vsave">Save last line above as an example</button><div class="hint" id="tmsg" style="margin-top:6px"></div>
-<div data-for="commission ce"><label>Statements confirmed (tick)</label><div class="ck" id="ckcommission" data-for="commission"></div><div class="ck" id="ckce" data-for="ce"></div></div>
-<div data-for="commission ce"><label>Work to be completed before the system becomes operational (BS 7273-6: before/after)</label><textarea id="before"></textarea></div>
+<div data-for="commission ce vacomm evcomm"><label>Statements confirmed (tick)</label><div class="ck" id="ckcommission" data-for="commission"></div><div class="ck" id="ckce" data-for="ce"></div><div class="ck" id="ckvacomm" data-for="vacomm evcomm"></div></div>
+<div data-for="commission ce vacomm evcomm"><label>Work to be completed before the system becomes operational (BS 7273-6: before/after)</label><textarea id="before"></textarea></div>
 <div data-for="commission"><label>Potential causes of false alarm to consider at next service visit</label><textarea id="falseal"></textarea></div>
 </div>
 
@@ -127,7 +134,7 @@ body.sm #signoff [data-for=accept]{display:none!important}
 <label>Footer image (accreditations)</label><div id="ftprev"></div><input type="file" id="ftfile" accept="image/*"><div class="row"><button type="button" id="ftrm">Remove</button><button type="button" id="ftrs">Reset to default</button></div>
 <div class="hint" style="margin-top:6px">Wide banners fill the top of the page. A square logo is centred and kept small. Saved on this device.</div></div>
 <p class="hint">Wording follows your company’s own templates; acceptance and modification are draft wording until you supply templates.</p>
-<p class="hint">FireCert Pro 1000 · version 16 Dec 2026 (pages + ticks)</p>
+<p class="hint">FireCert Pro 1000 · version 16 Dec 2026 (VA and EVC certificates)</p>
 </div>
 <div id="cert" class="cert"></div>
 </main>
@@ -177,13 +184,16 @@ let BH={s:HEADER,r:2576/440},BF={s:FOOTER,r:770/83};const DEF_H=BH,DEF_F=BF;
 try{const a=JSON.parse(localStorage.getItem('bh')||'null');if(a)BH=a;const b=JSON.parse(localStorage.getItem('bf')||'null');if(b)BF=b}catch(e){}
 const today=new Date().toISOString().slice(0,10);
 $('edate').value=today;$('cdate').value=today;
-const TY={install:['Installation','BS 5839-1:2025'],commission:['Commissioning','BS 5839-1:2025'],ce:['Commissioning (ancillary systems)','BS 7273-6:2019'],accept:['Acceptance','BS 5839-1:2025'],modify:['Modification','BS 5839-1:2025']};
+const TY={install:['Installation','BS 5839-1:2025'],commission:['Commissioning','BS 5839-1:2025'],ce:['Commissioning (ancillary systems)','BS 7273-6:2019'],vainst:['VA Installation','BS 5839-8:2023'],vacomm:['VA Commissioning','BS 5839-8:2023'],vades:['VA Design','BS 5839-8:2023'],evinst:['EVC Installation','BS 5839-9:2021'],evcomm:['EVC Commissioning','BS 5839-9:2021'],evdes:['EVC Design','BS 5839-9:2021'],accept:['Acceptance','BS 5839-1:2025'],modify:['Modification','BS 5839-1:2025']};
+const VE={va:{sys:'voice alarm system',std:'BS 5839-8:2023',wire:'Clause 34',asf:'32.12',cl:'Clause 33',doc:'Clause 33',ver:'Clause 39'},ev:{sys:'emergency voice communication system',std:'BS 5839-9:2021',wire:'Clause 14',asf:'Clause 23c',cl:'Clause 22',doc:'Clause 23',ver:'Clause 26'}};
+TY.vainstall=TY.vainst;
 const CK={
 commission:['All equipment operates correctly.','Installation work is, as far as can reasonably be ascertained, of an acceptable standard.','The entire system has been inspected and tested in accordance with the recommendations of BS 5839-1:2025, 37.4.','The system performs as required by the specifications prepared by the person named above, a copy of which I/we have been given.','Taking into account the guidance contained in BS 5839-1:2025 Section 3, I/we have not identified any obvious potential for an unacceptable rate of false alarms.','The documentation described in Clause 40 of BS 5839-1:2025 has been provided to the user.'],
 ce:['All equipment operates correctly.','The cause and effect of the fire detection and fire alarm system, implemented via the Interface, operates in accordance with the fire strategy.','Installation work is, as far as can be ascertained, of an acceptable standard.','I/We have carried out commissioning in accordance with the recommendations of BS 7273-6:2019, Clause 19.','Suitable documentation has been provided to the user.'],
+vacomm:['All equipment operates correctly.','Installation work is, as far as can reasonably be ascertained, of an acceptable standard.','The entire system has been inspected and tested in accordance with {S}, Clause {C1}.','The system performs as required by the specifications prepared by: {SB}, a copy of which I/we have been given.','The documentation described in {S}, Clause {C2} has been provided to the user.'],
 ase:['Access control','Lighting controller','AHU shutdown','Fire curtains','MFSD panel']};
-function mk(id,items,on){$(id).innerHTML=items.map((t,i)=>'<label><input type="checkbox" id="k_'+id+'_'+i+'"'+(on?' checked':'')+'> '+esc(t)+'</label>').join('')}
-mk('ckcommission',CK.commission,1);mk('ckce',CK.ce,1);mk('ckase',CK.ase,0);
+function mk(id,items,on){$(id).innerHTML=items.map((t,i)=>'<label><input type="checkbox" id="k_'+id+'_'+i+'"'+(on?' checked':'')+'> '+esc(t.replace(/\{S\}/g,'the standard above').replace(/\{C1\}|\{C2\}/g,'the clause above').replace(/\{SB\}/g,'the specification author'))+'</label>').join('')}
+mk('ckcommission',CK.commission,1);mk('ckce',CK.ce,1);mk('ckase',CK.ase,0);mk('ckvacomm',CK.vacomm,1);$('verif').value='To be decided by the purchaser or user';
 const ticked=(id,a)=>a.filter((t,i)=>$('k_'+id+'_'+i).checked);
 try{const s=JSON.parse(localStorage.getItem('co')||'{}');if(s.p!=null)$('prefix').value=s.p;if(s.n)$('company').value=s.n;const pm=localStorage.getItem('pm');if(pm)$('pm').value=pm}catch(e){}
 const sigs={1:'',2:''};
@@ -193,17 +203,17 @@ const para=v=>esc(v).replace(/\n/g,'<br>');
 const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
 const ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 const tul=a=>a.length?'<ul class="tk">'+a.map(x=>'<li><span class="tkm">\u2714</span><span>'+esc(x)+'</span></li>').join('')+'</ul>':'';
-const none=v=>{const l=lines(v);return l.length?ul(l):'<p>None.</p>'};
+const none=(v,d)=>{const l=lines(v);return l.length?ul(l):'<p>'+(d||'None.')+'</p>'};
 const V=id=>$(id).value.trim();
 function vis(){const t=ty();document.querySelectorAll('[data-for]').forEach(e=>e.style.display=e.dataset.for.split(' ').includes(t)?'':'none');[1,2].forEach(n=>$('sig'+n).fit&&$('sig'+n).fit())}
 function render(){
  vis();
- const t=ty(),n=TY[t][0],std=TY[t][1],no=V('prefix')+V('job');$('certno').textContent=no;
+ const t=ty(),n=TY[t][0],std=TY[t][1],hn=n.replace(/^(VA|EVC) /,''),no=V('prefix')+V('job');$('certno').textContent=no;
  const ext=para(V('extent'))+(V('dwg')?(V('extent')?' as per drawing reference ':'Drawing reference: ')+esc(V('dwg')):'');
  const addr='<p><strong>Address:</strong> '+para(V('addr'))+'</p>';
  const hdr=(BH.s?'<img class="hd'+(BH.r<3.5?' lg':'')+'" src="'+BH.s+'" alt="Header" style="width:100%;display:block;margin-bottom:8px">':'')+
-  '<h3>Certificate of '+esc(n)+' '+std+'</h3><div class="no">Cert No. '+esc(no)+'</div>';
- const sign='<div class="two"><div>Name: '+esc(V('eng'))+'</div><div>Position: '+esc(V('pos'))+'</div><div>Signature: '+(sigs[1]?'<img class="sg" src="'+sigs[1]+'" alt="Signature">':'………………………')+'</div><div>Date of issue: '+fmt($('edate').value)+'</div></div><p>For and on behalf of: '+esc(V('company'))+'</p>';
+  '<h3>Certificate of '+esc(hn)+' '+esc(std)+'</h3><div class="no">Cert No. '+esc(no)+'</div>';
+ const sign='<div class="two"><div>Name'+(/^(va|ev)/.test(t)?' (in block capitals)':'')+': '+esc(/^(va|ev)/.test(t)?V('eng').toUpperCase():V('eng'))+'</div><div>Position: '+esc(V('pos'))+'</div><div>Signature: '+(sigs[1]?'<img class="sg" src="'+sigs[1]+'" alt="Signature">':'………………………')+'</div><div>Date of issue: '+fmt($('edate').value)+'</div></div><p>For and on behalf of: '+esc(V('company'))+'</p>';
  let h=hdr,liab='<p>The extent of liability of the signatory is limited to the system described below.</p>';
  if(t==='install'){
   h+='<p><strong>Certificate of installation for the fire detection and alarm system at:</strong></p>'+addr+
@@ -224,6 +234,33 @@ function render(){
   '<p>Variations from the recommendations of BS 7273-6:2019 [see BS 7273-6:2019, Clause 7c)]:</p>'+none(V('vars'))+tul(ticked('ckce',CK.ce))+
   '<p>The following work should be completed before/after the system becomes operational:<br>'+(para(V('before'))||'None.')+'</p>'+sign+
   '<p>The extent of liability of the signatory is limited to the ASE interfaced to the fire detection and fire alarm system.</p><p><strong>Maintenance</strong><br>It is strongly recommended that, after completion, the ASE is maintained in accordance with the manufacturer’s recommendations.</p><p><strong>User responsibilities</strong><br>The user should appoint a responsible person to supervise routine testing of the ASE in accordance with BS 7273-6:2019, 20.2, and to supervise all matters pertaining to the associated fire detection and fire alarm system.</p>';
+ }else if(/^(va|ev)(inst|comm|des)$/.test(t)){
+  const k=t.slice(0,2),m=t.slice(2),C=VE[k],S=C.std,sys=C.sys;
+  const decl=(what)=>'<p>I/we being the competent person(s) responsible (as indicated by my/our signatures below) for the '+what+' of the '+sys+', particulars of which are set out below, CERTIFY that the said ';
+  if(m==='inst'){
+   h+='<p><strong>Certificate of installation for the '+sys+' at:</strong></p>'+addr+
+   decl('installation')+'installation for which I/we have been responsible conforms to the best of my/our knowledge and belief with '+S+', Section 3, except for the variations, if any, stated in this certificate.</p>'+sign+liab+
+   '<p>Extent of system covered by this certificate: '+ext+'</p><p>Specification against which system was installed: <strong>'+para(V('spec'))+'</strong></p>'+
+   '<p>Variations from the specification and/or '+S+', Section 3:</p>'+none(V('vars'))+
+   '<p>Wiring has been installed and tested in accordance with '+S+', '+C.wire+'. Test results have been recorded and are provided on the appended BS 7671 electrical installation certificate or provided to: '+esc(V('testto')||'N/A')+'</p>'+
+   '<p>Unless supplied by others, the as fitted drawings have been supplied to the person responsible for commissioning the system (see '+S+', '+C.asf+').</p>';
+  }else if(m==='comm'){
+   h+='<p><strong>Certificate of commissioning for the '+sys+' at:</strong></p>'+addr+
+   decl('commissioning')+'work for which we have been responsible conforms to the best of our knowledge and belief with '+S+', '+C.cl+', except for the variations, if any, stated in this certificate.</p>'+sign+liab+
+   '<p>Extent of system covered by this certificate: '+ext+'</p><p>Variations from '+S+', '+C.cl+':</p>'+none(V('vars'),k==='ev'?'None seen.':'None.')+
+   tul(ticked('ckvacomm',CK.vacomm).map(x=>x.replace(/\{S\}/g,S).replace(/\{C1\}/g,C.cl).replace(/\{C2\}/g,C.doc).replace(/\{SB\}/g,V('specby')||'________')))+
+   '<p>The following work should be completed before/after the system becomes operational:<br>'+(para(V('before'))||'None.')+'</p>';
+  }else{
+   const v=V('verif')||'To be decided by the purchaser or user',opts=['Yes','No','To be decided by the purchaser or user'].map(o=>(o===v?'\u2611':'\u2610')+' '+o).join('&nbsp;&nbsp; ');
+   h+='<p><strong>Certificate of design for the '+sys+' at:</strong></p>'+addr+
+   decl('design')+'design for which I/we have been responsible complies to the best of my/our knowledge and belief with '+S+', Section 2, except for the variations, if any, stated in this certificate.</p>'+sign+
+   '<p>Variations from the recommendations of '+S+', Section 2:</p>'+none(V('vars'))+
+   '<p>Extent of system covered by this certificate: '+ext+'</p>'+
+   '<p><strong>Installation and commissioning</strong><br>It is strongly recommended that installation and commissioning be undertaken in accordance with '+S+', Section 3 and Section 4.</p>'+
+   '<p><strong>Verification</strong><br>Verification that the system conforms to '+S+' should be carried out, on completion, in accordance with '+S+', '+C.ver+':<br>'+opts+'</p>'+
+   '<p><strong>Maintenance</strong><br>It is strongly recommended that, after completion, the system is maintained in accordance with '+S+', Section 5.</p>'+
+   '<p><strong>User responsibilities</strong><br>The user should appoint a member of the premises management to supervise all matters pertaining to the '+sys+' in accordance with '+S+', Section 6.</p>';
+  }
  }else{
   const acc=t==='accept';
   h+='<p><strong>Fire detection and alarm system at:</strong></p>'+addr+'<p><strong>'+esc(n)+' as per drawing '+esc(V('dwg')||'________')+'.</strong></p><p>'+(acc?'The fire detection and fire alarm system described below has been demonstrated to the client’s representative, the documentation required for handover has been received, and the system is accepted as of the date below.':'The modification work recorded below has been carried out to the existing fire detection and fire alarm system, the system has been tested following the work, and it continues to operate in accordance with BS 5839-1:2025, except for any variations recorded below.')+'</p>'+sign+liab+'<p>Extent: '+ext+'</p><p>'+(acc?'Variations:':'Description of work / variations:')+'</p>'+none(V('vars'))+
@@ -249,7 +286,7 @@ function pad(id,n){
  document.querySelector('[data-clear="'+n+'"]').onclick=()=>{x.clearRect(0,0,c.width,c.height);sigs[n]='';render()};
 }
 pad('sig1',1);pad('sig2',2);render();
-const FIELDS=['prefix','job','addr','client','dwg','extent','spec','specby','testto','aseextra','vars','before','falseal','eng','pos','edate','crep','cdate'];
+const FIELDS=['verif','prefix','job','addr','client','dwg','extent','spec','specby','testto','aseextra','vars','before','falseal','eng','pos','edate','crep','cdate'];
 const KEEP=['prefix'];
 const cv={1:$('sig1'),2:$('sig2')};
 let hist=[];try{hist=JSON.parse(localStorage.getItem('hist')||'[]')}catch(e){}
@@ -273,7 +310,7 @@ function list(){const q=$('hq').value.toLowerCase(),box=$('hlist');box.innerHTML
   box.appendChild(d)})}
 $('hq').addEventListener('input',list);
 $('hnew').onclick=()=>{FIELDS.forEach(k=>{if(!KEEP.includes(k))$(k).value=''});$('edate').value=today;$('cdate').value=today;setType('install');
- mk('ckcommission',CK.commission,1);mk('ckce',CK.ce,1);mk('ckase',CK.ase,0);
+ mk('ckcommission',CK.commission,1);mk('ckce',CK.ce,1);mk('ckase',CK.ase,0);mk('ckvacomm',CK.vacomm,1);$('verif').value='To be decided by the purchaser or user';
  sigs[1]='';sigs[2]='';cv[1].redraw('');cv[2].redraw('');render();$('hmsg').textContent=''};
 $('save').onclick=()=>{if(!V('job')){$('hmsg').textContent='Enter a job number first.';return}
  const o={id:Date.now(),t:ty(),f:{},k:{},s1:sigs[1],s2:sigs[2]};FIELDS.forEach(k=>o.f[k]=$(k).value);
